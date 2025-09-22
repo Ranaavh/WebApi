@@ -1,0 +1,118 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+<div class="container mt-5">
+    <h3>Employee List</h3>
+    <table class="table" id="employeeTable">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Department</th>
+                <th>Position</th>
+                <th>Email</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+    <button class="btn btn-primary" id="addEmployeeBtn" data-bs-toggle="modal" data-bs-target="#addEmployeeModal">Add Employee</button>
+</div>
+
+<!-- Add Employee Modal -->
+<div class="modal fade" id="addEmployeeModal" tabindex="-1" aria-labelledby="addEmployeeModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addEmployeeModalLabel">Add Employee</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addEmployeeForm">
+                    <div class="mb-3">
+                        <label for="employeeName" class="form-label">Name</label>
+                        <input type="text" class="form-control" id="employeeName" required />
+                    </div>
+                    <div class="mb-3">
+                        <label for="employeeDepartment" class="form-label">Department</label>
+                        <input type="text" class="form-control" id="employeeDepartment" required />
+                    </div>
+                    <div class="mb-3">
+                        <label for="employeePosition" class="form-label">Position</label>
+                        <input type="text" class="form-control" id="employeePosition" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="employeeEmail" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="employeeEmail" required />
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="saveEmployeeBtn">Save Employee</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        const apiBaseUrl = "https://localhost:7097/api/Employees";//frontend ui
+
+        // Load Employees
+        //Fetching employees via a GET request and displaying them in a table.
+        function loadEmployees() {
+            $.ajax({
+                url: apiBaseUrl,
+                method: 'GET',
+                success: function (employees) {
+                    const tableBody = $("#employeeTable tbody");
+                    tableBody.empty(); // Clear current table data
+                    $.each(employees, function (index, employee) {
+                        const row = `
+                            <tr>
+                                <td>${index + 1}</td>
+                                <td>${employee.name}</td>
+                                <td>${employee.department}</td>
+                                <td>${employee.position}</td>
+                                <td>${employee.email}</td>
+                            </tr>
+                        `;
+                        tableBody.append(row);
+                    });
+                },
+                error: function (error) {
+                    console.error("Error loading employees:", error);
+                }
+            });
+        }
+
+        // Save New Employee
+        $("#saveEmployeeBtn").click(function () {
+            const name = $("#employeeName").val();
+            const department = $("#employeeDepartment").val();
+            const position = $("#employeePosition").val();
+            const email = $("#employeeEmail").val();
+            //Adding a new employee via a POST request and refreshing the table.
+            $.ajax({
+                url: apiBaseUrl,
+                method: 'POST',
+                contentType: 'application/json',    // Telling the server we're sending JSON data
+                data: JSON.stringify({ name, department, position, email }),
+                success: function () {
+                    // Close modal and refresh the employee list
+                    $("#addEmployeeForm")[0].reset();
+                    const modal = bootstrap.Modal.getInstance($("#addEmployeeModal")[0]);
+                    modal.hide();
+                    loadEmployees();  //loads the employee with new employee
+                },
+                error: function () {
+                    console.error("Failed to add employee.");
+                }
+            });
+        });
+
+        // Initial load
+        loadEmployees();
+    });
+
+</script>
